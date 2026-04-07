@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>استبيان معهد المستقبل - الربط السحابي النهائي</title>
+    <style>
+        :root { --p: #003366; --bg: #f4f7f6; }
+        body { font-family: 'Times New Roman', serif; background: var(--bg); margin: 0; padding: 10px; direction: rtl; }
+        .paper { background: white; width: 100%; max-width: 850px; margin: auto; padding: 25px; border: 1px solid #000; box-sizing: border-box; }
+        .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+        .logo-img { width: 65px; display: block; margin: 0 auto 5px; }
+        .main-title { text-align: center; text-decoration: underline; font-size: 19px; margin: 10px 0; font-weight: bold; }
+        .section-box { border: 2px solid #000; padding: 5px 15px; background: #eee; font-weight: bold; margin: 10px 0; font-size: 15px; text-align: center; }
+        table { width: 100%; border-collapse: collapse; margin: 10px 0; background: white; }
+        th, td { border: 1px solid #000; padding: 8px; text-align: center; font-size: 13px; }
+        .t-right { text-align: right; padding-right: 10px; line-height: 1.4; }
+        input[type="text"], input[type="date"] { border: none; border-bottom: 1px dashed #000; outline: none; padding: 2px; background: transparent; }
+        .btn-save { background: var(--p); color: white; border: 1px solid #000; padding: 12px; cursor: pointer; width: 100%; font-weight: bold; margin-top: 15px; font-size: 16px; }
+        .fake-btn { background: var(--p); color: white; padding: 8px 20px; border-radius: 5px; cursor: pointer; display: inline-block; margin-top: 15px; font-weight: bold; }
+        #archive-view, #stats-view { position: fixed; top: 0; left: -100%; width: 100%; height: 100%; background: #f0f0f0; z-index: 3000; transition: 0.4s; overflow-y: auto; padding: 20px; box-sizing: border-box; }
+        .show { left: 0 !important; }
+        .stat-card { border: 2px solid var(--p); border-radius: 20px; padding: 15px; margin-bottom: 15px; background: white; }
+        #admin-panel { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #000; color: #0f0; padding: 25px; z-index: 5000; border: 2px solid #0f0; border-radius: 10px; text-align: center; }
+    </style>
+</head>
+<body>
+
+<div class="paper" id="main-form">
+    <div id="edit-banner" style="display:none; background:#fff3cd; padding:10px; text-align:center; font-weight:bold; border:1px solid #ffeeba;">⚠️ وضع تعديل سجل سحابي</div>
+    <div class="header">
+        <div>وزارة التعليم العالي<br>معهد المستقبل العالي<br>للهندسة والتكنولوجيا بالمنصورة</div>
+        <img src="https://future-mansoura.com/images/logo.png" class="logo-img">
+        <div style="text-align:left;">Ministry of Higher Education<br>Higher Future Institute of<br>Engineering and Tech</div>
+    </div>
+    <div class="main-title">استبيان تحديد احتياجات المجتمع من المعهد</div>
+    <div class="section-box">القسم الأول: البيانات الشخصية</div>
+    <div style="line-height: 2.2; font-size: 14px;">
+        <b>الفئة:</b> 
+        <label><input type="radio" name="cat" value="عضو هيئة تدريس"> عضو هيئة تدريس</label> | 
+        <label><input type="radio" name="cat" value="طالب"> طالب</label> | 
+        <label><input type="radio" name="cat" value="إداري"> إداري</label> | 
+        <label><input type="radio" name="cat" value="خريج"> خريج</label>
+        <br>
+        <b>التاريخ:</b> <input type="date" id="date-in"> | <b>التخصص:</b> <input type="text" id="spec-in" style="width: 40%;">
+        <br>
+        <b>الاسم:</b> <input type="text" id="name-in" style="width: 70%;">
+    </div>
+    <div class="section-box">القسم الثاني: تحديد الاحتياجات</div>
+    <table>
+        <thead>
+            <tr><th rowspan="2">م</th><th rowspan="2">البند</th><th colspan="3">درجة الاحتياج</th></tr>
+            <tr><th>1</th><th>2</th><th>3</th></tr>
+        </thead>
+        <tbody id="survey-rows"></tbody>
+    </table>
+    <button id="save-btn" class="btn-save" onclick="saveRecord()">حفظ في السحابة 💾</button>
+    <div style="text-align: center;">
+        <div class="fake-btn" onclick="handleSecretClicks()">العدد المرجعي: <b id="display-num">...</b></div>
+        <p onclick="openArchiveWithPass()" style="cursor:pointer; color:#999; font-size:11px; margin-top:10px;">فتح الأرشيف 📂</p>
+    </div>
+</div>
+
+<div id="admin-panel">
+    <h3>إعدادات السحابة</h3>
+    الحقيقي: <input type="number" id="real-val-input" style="width:60px;"><br><br>
+    الوهمي: <input type="number" id="fake-val-input" style="width:60px;"><br><br>
+    <button onclick="updateSettings()">تحديث ✅</button>
+</div>
+
+<div id="archive-view">
+    <div style="background: white; padding: 15px; position: sticky; top: 0; z-index: 100; border-bottom: 2px solid var(--p); display: flex; justify-content: space-between;">
+        <button onclick="document.getElementById('archive-view').classList.remove('show')">⬅️ إغلاق</button>
+        <h2 style="margin:0;">الأرشيف السحابي</h2>
+        <button onclick="showStats()" style="background:green; color:white; border:none; padding:10px; border-radius:5px;">التحليل 📊</button>
+    </div>
+    <div id="archive-content" style="padding:20px;"></div>
+</div>
+
+<div id="stats-view">
+    <button onclick="document.getElementById('stats-view').classList.remove('show')">⬅️ رجوع</button>
+    <h2 style="text-align:center;">خلاصة النتائج السحابية</h2>
+    <div id="stats-render-area"></div>
+</div>
+
+<script>
+    const DB_URL = "https://futuresurvey-6a2e6-default-rtdb.firebaseio.com/";
+    const surveyItems = [
+        "دورات تدريبية ينميها المعهد بصفة دورية لزيادة الكفاءة والفاعلية لخريجي المعهد",
+        "لقاءات دورية يعقدها المعهد مع ممثلي القطاعات الحكومية والخاصة الخاصة لمتابعة المستجدات في متطلبات سوق العمل",
+        "رفع الوعي بأهمية المشاركة المجتمعية (زيارة المستشفيات ودور الأيتام)",
+        "تنفيذ أنشطة لرفع الوعي البيئي بين قطاعات المجتمع المختلفة",
+        "المشاركة في القوافل الطبية والخيرية لقرى محافظة الدقهلية",
+        "تنفيذ أنشطة للتوعية بمخاطر التدخين والإدمان",
+        "رفع الوعي بأهمية حملات التبرع بالدم",
+        "ندوات تثقيفية عن مجال السلامة والصحة المهنية وكيفية إدارة الأزمات والكوارث"
+    ];
+
+    let dbData = {}; 
+    let sysConfig = { fake: 100, real: 400 };
+    let activeEditID = null;
+
+    // بناء الجدول
+    const tbody = document.getElementById('survey-rows');
+    surveyItems.forEach((txt, i) => {
+        tbody.innerHTML += `<tr><td>${i+1}</td><td class="t-right">${txt}</td>
+        <td><input type="radio" name="q${i}" value="1"></td>
+        <td><input type="radio" name="q${i}" value="2"></td>
+        <td><input type="radio" name="q${i}" value="3"></td></tr>`;
+    });
+
+    async function syncData() {
+        try {
+            const res = await fetch(`${DB_URL}.json`);
+            const data = await res.json();
+            if(data) {
+                dbData = data.surveys || {};
+                sysConfig = data.config || sysConfig;
+                document.getElementById('display-num').innerText = sysConfig.fake;
+                document.getElementById('real-val-input').value = sysConfig.real;
+                document.getElementById('fake-val-input').value = sysConfig.fake;
+            }
+        } catch(e) { console.error("خطأ في المزامنة", e); }
+    }
+    syncData();
+    document.getElementById('date-in').value = new Date().toISOString().split('T')[0];
+
+    let clicks = 0;
+    function handleSecretClicks() {
+        clicks++;
+        setTimeout(() => { if(clicks >= 3) document.getElementById('admin-panel').style.display='block'; clicks=0; }, 500);
+    }
+
+    async function updateSettings() {
+        sysConfig.real = document.getElementById('real-val-input').value;
+        sysConfig.fake = document.getElementById('fake-val-input').value;
+        await fetch(`${DB_URL}config.json`, { method: 'PUT', body: JSON.stringify(sysConfig) });
+        location.reload();
+    }
+
+    async function saveRecord() {
+        const name = document.getElementById('name-in').value;
+        const spec = document.getElementById('spec-in').value;
+        const date = document.getElementById('date-in').value;
+        const cat = document.querySelector('input[name="cat"]:checked')?.value;
+        if(!name || !spec || !cat) return alert("اكمل البيانات!");
+
+        let resps = [];
+        for(let i=0; i<8; i++) {
+            let v = document.querySelector(`input[name="q${i}"]:checked`)?.value;
+            if(!v) return alert(`قيم البند ${i+1}`);
+            resps.push(v);
+        }
+
+        const payload = { name, spec, cat, resps, date };
+        const url = activeEditID ? `${DB_URL}surveys/${activeEditID}.json` : `${DB_URL}surveys.json`;
+        const method = activeEditID ? 'PUT' : 'POST';
+
+        await fetch(url, { method, body: JSON.stringify(payload) });
+        alert("تم الحفظ سحابياً ✅");
+        location.reload();
+    }
+
+    async function openArchiveWithPass() {
+        if(prompt("كلمة السر:") === "1462005") {
+            await syncData();
+            document.getElementById('archive-view').classList.add('show');
+            const cont = document.getElementById('archive-content'); cont.innerHTML = '';
+            
+            if(Object.keys(dbData).length === 0) {
+                cont.innerHTML = "<h3 style='text-align:center;'>لا توجد بيانات محفوظة بالسحابة!</h3>";
+                return;
+            }
+
+            Object.keys(dbData).forEach((id, idx) => {
+                const item = dbData[id];
+                cont.innerHTML += `<div style="background:white; border:2px solid #000; padding:15px; margin-bottom:20px;">
+                    <b>سجل #${idx+1}: ${item.name}</b> | ${item.date}
+                    <button onclick="prepareEdit('${id}')" style="float:left;">تعديل</button>
+                    <button onclick="deleteRow('${id}')" style="float:left; color:red; margin-left:10px;">حذف</button>
+                    <table><thead><tr><th>البند</th><th>1</th><th>2</th><th>3</th></tr></thead>
+                    <tbody>${surveyItems.map((t, i) => `<tr><td class="t-right">${t}</td><td>${item.resps[i]=='1'?'✔':''}</td><td>${item.resps[i]=='2'?'✔':''}</td><td>${item.resps[i]=='3'?'✔':''}</td></tr>`).join('')}</tbody></table>
+                </div>`;
+            });
+        }
+    }
+
+    function showStats() {
+        document.getElementById('stats-view').classList.add('show');
+        const area = document.getElementById('stats-render-area'); area.innerHTML = '';
+        const entries = Object.values(dbData);
+        if(entries.length === 0) return area.innerHTML = "لا توجد بيانات للتحليل";
+
+        surveyItems.forEach((txt, i) => {
+            let n1=0, n2=0, n3=0;
+            entries.forEach(e => { if(e.resps[i]=='1') n1++; else if(e.resps[i]=='2') n2++; else if(e.resps[i]=='3') n3++; });
+            area.innerHTML += `<div class="stat-card"><b>${txt}</b><div style="display:flex; justify-content:space-around; margin-top:10px;">
+                <span style="color:red;">منخفض: ${((n1/entries.length)*100).toFixed(1)}%</span>
+                <span style="color:orange;">متوسط: ${((n2/entries.length)*100).toFixed(1)}%</span>
+                <span style="color:green;">مرتفع: ${((n3/entries.length)*100).toFixed(1)}%</span>
+            </div></div>`;
+        });
+    }
+
+    function prepareEdit(id) {
+        const item = dbData[id]; activeEditID = id;
+        document.getElementById('archive-view').classList.remove('show');
+        document.getElementById('edit-banner').style.display = 'block';
+        document.getElementById('name-in').value = item.name;
+        document.getElementById('spec-in').value = item.spec;
+        document.getElementById('date-in').value = item.date;
+        document.querySelector(`input[name="cat"][value="${item.cat}"]`).checked = true;
+        item.resps.forEach((v, i) => document.querySelector(`input[name="q${i}"][value="${v}"]`).checked = true);
+        window.scrollTo(0,0);
+    }
+
+    async function deleteRow(id) { if(confirm("حذف نهائي؟")) { await fetch(`${DB_URL}surveys/${id}.json`, {method:'DELETE'}); location.reload(); } }
+</script>
+</body>
+</html>
